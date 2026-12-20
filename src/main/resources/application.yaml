@@ -47,3 +47,8 @@ fleettrack:
     expiration-seconds: ${JWT_EXPIRATION_SECONDS:3600}
   simulator:
     enabled: ${SIMULATOR_ENABLED:false}
+  # Tətbiq qalxanda bazada ADMIN yoxdursa bu məlumatlarla yaradılır
+  admin:
+    email: ${ADMIN_EMAIL}
+    password: ${ADMIN_PASSWORD}
+    full-name: ${ADMIN_FULL_NAME:System Administrator}
