@@ -6,7 +6,9 @@ import com.devlab.fleettrack.dto.request.UpdateDriverRequest;
 import com.devlab.fleettrack.dto.request.UpdateDriverStatusRequest;
 import com.devlab.fleettrack.dto.response.DriverResponse;
 import com.devlab.fleettrack.dto.response.PageResponse;
+import com.devlab.fleettrack.dto.response.VehicleResponse;
 import com.devlab.fleettrack.service.DriverService;
+import com.devlab.fleettrack.service.VehicleService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import io.swagger.v3.oas.annotations.tags.Tag;
@@ -39,9 +41,11 @@ import java.net.URI;
 public class DriverController {
 
     private final DriverService driverService;
+    private final VehicleService vehicleService;
 
-    public DriverController(DriverService driverService) {
+    public DriverController(DriverService driverService, VehicleService vehicleService) {
         this.driverService = driverService;
+        this.vehicleService = vehicleService;
     }
 
     @PostMapping
@@ -80,6 +84,18 @@ public class DriverController {
         return driverService.findById(id);
     }
 
+    // Sürücü profilindəki maşınlar. Nümunə: ?sort=licensePlate,asc&page=0&size=20
+    @GetMapping("/{id}/vehicles")
+    @Operation(summary = "List vehicles assigned to a driver (paginated)")
+    @ApiResponse(responseCode = "200", description = "Page of the driver's vehicles")
+    @ApiResponse(responseCode = "400", description = "Invalid sort property")
+    @ApiResponse(responseCode = "404", description = "Driver not found")
+    public PageResponse<VehicleResponse> findVehicles(
+            @PathVariable Long id,
+            @ParameterObject @PageableDefault(size = 20, sort = "id", direction = Sort.Direction.ASC) Pageable pageable) {
+        return vehicleService.findByDriver(id, pageable);
+    }
+
     @PutMapping("/{id}")
     @Operation(summary = "Update a driver (full update, status excluded)")
     @ApiResponse(responseCode = "200", description = "Driver updated")
@@ -96,6 +112,7 @@ public class DriverController {
     @ApiResponse(responseCode = "200", description = "Status changed")
     @ApiResponse(responseCode = "400", description = "Validation failed")
     @ApiResponse(responseCode = "404", description = "Driver not found")
+    @ApiResponse(responseCode = "422", description = "Driver with assigned vehicles cannot be made INACTIVE")
     public DriverResponse updateStatus(@PathVariable Long id, @Valid @RequestBody UpdateDriverStatusRequest request) {
         return driverService.updateStatus(id, request);
     }
@@ -107,6 +124,7 @@ public class DriverController {
     @ApiResponse(responseCode = "204", description = "Driver deleted")
     @ApiResponse(responseCode = "403", description = "Only ADMIN can delete drivers")
     @ApiResponse(responseCode = "404", description = "Driver not found")
+    @ApiResponse(responseCode = "422", description = "Driver has assigned vehicles")
     public void delete(@PathVariable Long id) {
         driverService.delete(id);
     }

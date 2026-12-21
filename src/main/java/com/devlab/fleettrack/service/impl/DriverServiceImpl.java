@@ -7,11 +7,13 @@ import com.devlab.fleettrack.dto.request.UpdateDriverStatusRequest;
 import com.devlab.fleettrack.dto.response.DriverResponse;
 import com.devlab.fleettrack.dto.response.PageResponse;
 import com.devlab.fleettrack.entity.Driver;
+import com.devlab.fleettrack.entity.enums.DriverStatus;
 import com.devlab.fleettrack.exception.BusinessRuleException;
 import com.devlab.fleettrack.exception.DuplicateResourceException;
 import com.devlab.fleettrack.exception.ResourceNotFoundException;
 import com.devlab.fleettrack.mapper.DriverMapper;
 import com.devlab.fleettrack.repository.DriverRepository;
+import com.devlab.fleettrack.repository.VehicleRepository;
 import com.devlab.fleettrack.service.DriverService;
 import com.devlab.fleettrack.specification.DriverSpecification;
 import com.devlab.fleettrack.util.EmailUtils;
@@ -34,10 +36,14 @@ public class DriverServiceImpl implements DriverService {
     private static final int MIN_DRIVER_AGE = 18;
 
     private final DriverRepository driverRepository;
+    private final VehicleRepository vehicleRepository;
     private final DriverMapper driverMapper;
 
-    public DriverServiceImpl(DriverRepository driverRepository, DriverMapper driverMapper) {
+    public DriverServiceImpl(DriverRepository driverRepository,
+                             VehicleRepository vehicleRepository,
+                             DriverMapper driverMapper) {
         this.driverRepository = driverRepository;
+        this.vehicleRepository = vehicleRepository;
         this.driverMapper = driverMapper;
     }
 
@@ -105,6 +111,11 @@ public class DriverServiceImpl implements DriverService {
     public DriverResponse updateStatus(Long id, UpdateDriverStatusRequest request) {
         Driver driver = getDriver(id);
 
+        // ON_LEAVE-ə keçmək olar (maşınları qalır), INACTIVE isə yalnız maşınları ayrıldıqdan sonra
+        if (request.status() == DriverStatus.INACTIVE && vehicleRepository.existsByAssignedDriverId(id)) {
+            throw new BusinessRuleException("Unassign the driver's vehicles before making the driver INACTIVE");
+        }
+
         driver.setStatus(request.status());
         Driver saved = driverRepository.saveAndFlush(driver);
 
@@ -116,6 +127,11 @@ public class DriverServiceImpl implements DriverService {
     @Transactional
     public void delete(Long id) {
         Driver driver = getDriver(id);
+
+        // FK (ON DELETE RESTRICT) da bunu qoruyur, amma o, 422 əvəzinə ümumi 409 qaytarardı
+        if (vehicleRepository.existsByAssignedDriverId(id)) {
+            throw new BusinessRuleException("Unassign the driver's vehicles before deleting the driver");
+        }
 
         driverRepository.delete(driver);
 
