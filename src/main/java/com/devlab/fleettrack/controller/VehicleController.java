@@ -97,7 +97,7 @@ public class VehicleController {
     @ApiResponse(responseCode = "200", description = "Status changed")
     @ApiResponse(responseCode = "400", description = "Validation failed")
     @ApiResponse(responseCode = "404", description = "Vehicle not found")
-    @ApiResponse(responseCode = "422", description = "Status IN_USE requested or vehicle has an assigned driver")
+    @ApiResponse(responseCode = "422", description = "Status IN_USE requested, vehicle has an assigned driver or maintenance in progress")
     public VehicleResponse updateStatus(@PathVariable Long id, @Valid @RequestBody UpdateVehicleStatusRequest request) {
         return vehicleService.updateStatus(id, request);
     }
@@ -109,7 +109,7 @@ public class VehicleController {
     @ApiResponse(responseCode = "204", description = "Vehicle deleted")
     @ApiResponse(responseCode = "403", description = "Only ADMIN can delete vehicles")
     @ApiResponse(responseCode = "404", description = "Vehicle not found")
-    @ApiResponse(responseCode = "422", description = "Vehicle has an assigned driver")
+    @ApiResponse(responseCode = "422", description = "Vehicle has an assigned driver or maintenance history")
     public void delete(@PathVariable Long id) {
         vehicleService.delete(id);
     }

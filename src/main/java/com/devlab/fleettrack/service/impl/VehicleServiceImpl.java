@@ -10,12 +10,14 @@ import com.devlab.fleettrack.dto.response.VehicleResponse;
 import com.devlab.fleettrack.entity.Driver;
 import com.devlab.fleettrack.entity.Vehicle;
 import com.devlab.fleettrack.entity.enums.DriverStatus;
+import com.devlab.fleettrack.entity.enums.MaintenanceStatus;
 import com.devlab.fleettrack.entity.enums.VehicleStatus;
 import com.devlab.fleettrack.exception.BusinessRuleException;
 import com.devlab.fleettrack.exception.DuplicateResourceException;
 import com.devlab.fleettrack.exception.ResourceNotFoundException;
 import com.devlab.fleettrack.mapper.VehicleMapper;
 import com.devlab.fleettrack.repository.DriverRepository;
+import com.devlab.fleettrack.repository.MaintenanceRecordRepository;
 import com.devlab.fleettrack.repository.VehicleRepository;
 import com.devlab.fleettrack.service.VehicleService;
 import com.devlab.fleettrack.specification.VehicleSpecification;
@@ -43,13 +45,16 @@ public class VehicleServiceImpl implements VehicleService {
 
     private final VehicleRepository vehicleRepository;
     private final DriverRepository driverRepository;
+    private final MaintenanceRecordRepository maintenanceRecordRepository;
     private final VehicleMapper vehicleMapper;
 
     public VehicleServiceImpl(VehicleRepository vehicleRepository,
                               DriverRepository driverRepository,
+                              MaintenanceRecordRepository maintenanceRecordRepository,
                               VehicleMapper vehicleMapper) {
         this.vehicleRepository = vehicleRepository;
         this.driverRepository = driverRepository;
+        this.maintenanceRecordRepository = maintenanceRecordRepository;
         this.vehicleMapper = vehicleMapper;
     }
 
@@ -139,6 +144,10 @@ public class VehicleServiceImpl implements VehicleService {
         if (vehicle.getAssignedDriver() != null) {
             throw new BusinessRuleException("Unassign the driver before changing the vehicle status");
         }
+        // IN_MAINTENANCE statusundan yalnız xidmətin tamamlanması ilə çıxılır
+        if (maintenanceRecordRepository.existsByVehicleIdAndStatus(id, MaintenanceStatus.IN_PROGRESS)) {
+            throw new BusinessRuleException("Vehicle has maintenance in progress; complete it to change the status");
+        }
 
         vehicle.setStatus(newStatus);
         Vehicle saved = vehicleRepository.saveAndFlush(vehicle);
@@ -154,6 +163,10 @@ public class VehicleServiceImpl implements VehicleService {
 
         if (vehicle.getAssignedDriver() != null) {
             throw new BusinessRuleException("Unassign the driver before deleting the vehicle");
+        }
+        // Tarixçə itməsin: belə maşın silinmir, RETIRED edilir (bazada da ON DELETE RESTRICT var)
+        if (maintenanceRecordRepository.existsByVehicleId(id)) {
+            throw new BusinessRuleException("Vehicle has maintenance history and cannot be deleted; set its status to RETIRED instead");
         }
 
         vehicleRepository.delete(vehicle);

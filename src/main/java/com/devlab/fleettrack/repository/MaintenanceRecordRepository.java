@@ -1,0 +1,25 @@
+package com.devlab.fleettrack.repository;
+
+import com.devlab.fleettrack.entity.MaintenanceRecord;
+import com.devlab.fleettrack.entity.enums.MaintenanceStatus;
+import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.JpaSpecificationExecutor;
+
+import java.util.Optional;
+
+public interface MaintenanceRecordRepository extends JpaRepository<MaintenanceRecord, Long>,
+        JpaSpecificationExecutor<MaintenanceRecord> {
+
+    // Qeyd yalnız URL-dəki maşına aiddirsə tapılır, əks halda 404
+    Optional<MaintenanceRecord> findByIdAndVehicleId(Long id, Long vehicleId);
+
+    // Maşının silinməsini qadağan etmək üçün
+    boolean existsByVehicleId(Long vehicleId);
+
+    // Maşında başqa davam edən xidmət varmı: complete-dən sonra maşını AVAILABLE etmək və
+    // IN_MAINTENANCE statusunun əl ilə dəyişməsinin qarşısını almaq üçün
+    boolean existsByVehicleIdAndStatus(Long vehicleId, MaintenanceStatus status);
+
+    // Tamamlanan qeyddən başqa davam edən xidmət qalıbmı (qeydin özü sayılmasın)
+    boolean existsByVehicleIdAndStatusAndIdNot(Long vehicleId, MaintenanceStatus status, Long id);
+}
