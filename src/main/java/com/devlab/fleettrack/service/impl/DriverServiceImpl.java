@@ -1,5 +1,6 @@
 package com.devlab.fleettrack.service.impl;
 
+import com.devlab.fleettrack.config.CacheNames;
 import com.devlab.fleettrack.dto.request.CreateDriverRequest;
 import com.devlab.fleettrack.dto.request.DriverFilter;
 import com.devlab.fleettrack.dto.request.UpdateDriverRequest;
@@ -19,6 +20,9 @@ import com.devlab.fleettrack.specification.DriverSpecification;
 import com.devlab.fleettrack.util.EmailUtils;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.cache.annotation.CacheEvict;
+import org.springframework.cache.annotation.Cacheable;
+import org.springframework.cache.annotation.Caching;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -76,12 +80,18 @@ public class DriverServiceImpl implements DriverService {
     }
 
     @Override
+    @Cacheable(cacheNames = CacheNames.DRIVERS, key = "#id")
     public DriverResponse findById(Long id) {
         return driverMapper.toResponse(getDriver(id));
     }
 
     @Override
     @Transactional
+    // Maşın cavabında sürücünün adı da var, ona görə bütün maşın keşi də təmizlənir
+    @Caching(evict = {
+            @CacheEvict(cacheNames = CacheNames.DRIVERS, key = "#id"),
+            @CacheEvict(cacheNames = CacheNames.VEHICLES, allEntries = true)
+    })
     public DriverResponse update(Long id, UpdateDriverRequest request) {
         Driver driver = getDriver(id);
 
@@ -108,6 +118,7 @@ public class DriverServiceImpl implements DriverService {
 
     @Override
     @Transactional
+    @CacheEvict(cacheNames = CacheNames.DRIVERS, key = "#id")
     public DriverResponse updateStatus(Long id, UpdateDriverStatusRequest request) {
         Driver driver = getDriver(id);
 
@@ -125,6 +136,7 @@ public class DriverServiceImpl implements DriverService {
 
     @Override
     @Transactional
+    @CacheEvict(cacheNames = CacheNames.DRIVERS, key = "#id")
     public void delete(Long id) {
         Driver driver = getDriver(id);
 

@@ -1,5 +1,6 @@
 package com.devlab.fleettrack.service.impl;
 
+import com.devlab.fleettrack.config.CacheNames;
 import com.devlab.fleettrack.dto.request.AssignDriverRequest;
 import com.devlab.fleettrack.dto.request.CreateVehicleRequest;
 import com.devlab.fleettrack.dto.request.UpdateVehicleRequest;
@@ -23,6 +24,8 @@ import com.devlab.fleettrack.service.VehicleService;
 import com.devlab.fleettrack.specification.VehicleSpecification;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.cache.annotation.CacheEvict;
+import org.springframework.cache.annotation.Cacheable;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -87,6 +90,8 @@ public class VehicleServiceImpl implements VehicleService {
     }
 
     @Override
+    // Cavabda təhkim olunmuş sürücünün adı da var, o da maşınla birlikdə keşlənir
+    @Cacheable(cacheNames = CacheNames.VEHICLES, key = "#id")
     public VehicleResponse findById(Long id) {
         return vehicleMapper.toResponse(getVehicle(id));
     }
@@ -104,6 +109,7 @@ public class VehicleServiceImpl implements VehicleService {
 
     @Override
     @Transactional
+    @CacheEvict(cacheNames = CacheNames.VEHICLES, key = "#id")
     public VehicleResponse update(Long id, UpdateVehicleRequest request) {
         Vehicle vehicle = getVehicle(id);
 
@@ -134,6 +140,7 @@ public class VehicleServiceImpl implements VehicleService {
 
     @Override
     @Transactional
+    @CacheEvict(cacheNames = CacheNames.VEHICLES, key = "#id")
     public VehicleResponse updateStatus(Long id, UpdateVehicleStatusRequest request) {
         Vehicle vehicle = getVehicle(id);
         VehicleStatus newStatus = request.status();
@@ -158,6 +165,7 @@ public class VehicleServiceImpl implements VehicleService {
 
     @Override
     @Transactional
+    @CacheEvict(cacheNames = CacheNames.VEHICLES, key = "#id")
     public void delete(Long id) {
         Vehicle vehicle = getVehicle(id);
 
@@ -176,6 +184,7 @@ public class VehicleServiceImpl implements VehicleService {
 
     @Override
     @Transactional
+    @CacheEvict(cacheNames = CacheNames.VEHICLES, key = "#id")
     public VehicleResponse assignDriver(Long id, AssignDriverRequest request) {
         Vehicle vehicle = getVehicle(id);
         Driver driver = driverRepository.findById(request.driverId())
@@ -213,6 +222,7 @@ public class VehicleServiceImpl implements VehicleService {
 
     @Override
     @Transactional
+    @CacheEvict(cacheNames = CacheNames.VEHICLES, key = "#id")
     public void unassignDriver(Long id) {
         Vehicle vehicle = getVehicle(id);
 

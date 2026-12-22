@@ -30,6 +30,9 @@ spring:
     redis:
       host: ${REDIS_HOST:localhost}
       port: ${REDIS_PORT:6379}
+      # Redis cavab vermirsə sorğular uzun gözləməsin (Lettuce default: 60 saniyə)
+      timeout: 1s
+      connect-timeout: 1s
 
 springdoc:
   api-docs:
@@ -45,6 +48,10 @@ fleettrack:
   jwt:
     secret: ${JWT_SECRET}
     expiration-seconds: ${JWT_EXPIRATION_SECONDS:3600}
+  # Keşdəki məlumatın yaşama müddəti (TTL)
+  cache:
+    vehicles-ttl: 5m
+    drivers-ttl: 30m
   simulator:
     enabled: ${SIMULATOR_ENABLED:false}
   # Tətbiq qalxanda bazada ADMIN yoxdursa bu məlumatlarla yaradılır

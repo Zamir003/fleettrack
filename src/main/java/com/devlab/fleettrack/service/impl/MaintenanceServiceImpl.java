@@ -1,5 +1,6 @@
 package com.devlab.fleettrack.service.impl;
 
+import com.devlab.fleettrack.config.CacheNames;
 import com.devlab.fleettrack.dto.request.CompleteMaintenanceRequest;
 import com.devlab.fleettrack.dto.request.CreateMaintenanceRequest;
 import com.devlab.fleettrack.dto.request.MaintenanceFilter;
@@ -19,6 +20,7 @@ import com.devlab.fleettrack.service.MaintenanceService;
 import com.devlab.fleettrack.specification.MaintenanceSpecification;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.cache.annotation.CacheEvict;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -130,6 +132,8 @@ public class MaintenanceServiceImpl implements MaintenanceService {
 
     @Override
     @Transactional
+    // Maşının statusu dəyişir. Açar qeydin yox, maşının id-sidir
+    @CacheEvict(cacheNames = CacheNames.VEHICLES, key = "#vehicleId")
     public MaintenanceResponse start(Long vehicleId, Long id) {
         MaintenanceRecord record = getRecord(vehicleId, id);
         requireStatus(record, STARTABLE_STATUSES, "started");
@@ -155,6 +159,8 @@ public class MaintenanceServiceImpl implements MaintenanceService {
 
     @Override
     @Transactional
+    // Maşının statusu və yürüşü dəyişə bilər
+    @CacheEvict(cacheNames = CacheNames.VEHICLES, key = "#vehicleId")
     public MaintenanceResponse complete(Long vehicleId, Long id, CompleteMaintenanceRequest request) {
         MaintenanceRecord record = getRecord(vehicleId, id);
         requireStatus(record, EnumSet.of(MaintenanceStatus.IN_PROGRESS), "completed");
