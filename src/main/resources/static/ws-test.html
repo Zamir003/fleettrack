@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>FleetTrack live locations</title>
+    <script src="https://cdn.jsdelivr.net/npm/@stomp/stompjs@7.0.0/bundles/stomp.umd.min.js"></script>
+</head>
+<body>
+<h1>FleetTrack live locations</h1>
+
+<label>Vehicle id: <input id="vehicleId" type="number" min="1" placeholder="empty = whole fleet"></label>
+<button id="connect">Connect</button>
+<button id="disconnect">Disconnect</button>
+<p>Status: <b id="status">disconnected</b></p>
+
+<ul id="messages"></ul>
+
+<script>
+    const MAX_ROWS = 50;
+
+    const vehicleIdInput = document.getElementById('vehicleId');
+    const statusText = document.getElementById('status');
+    const messages = document.getElementById('messages');
+
+    let topic;
+
+    const client = new StompJs.Client({
+        brokerURL: `ws://${location.host}/ws`,
+        reconnectDelay: 3000
+    });
+
+    client.onConnect = () => {
+        statusText.textContent = `connected to ${topic}`;
+        client.subscribe(topic, message => showLocations(JSON.parse(message.body)));
+    };
+
+    client.onWebSocketClose = () => statusText.textContent = 'disconnected';
+
+    function showLocations(data) {
+        [].concat(data).forEach(showLocation);
+    }
+
+    function showLocation({vehicleId, latitude, longitude, recordedAt}) {
+        const time = new Date(recordedAt).toLocaleTimeString();
+        const item = document.createElement('li');
+        item.textContent = `${time} | vehicle ${vehicleId} | ${latitude.toFixed(5)}, ${longitude.toFixed(5)}`;
+        messages.prepend(item);
+
+        while (messages.children.length > MAX_ROWS) {
+            messages.lastChild.remove();
+        }
+    }
+
+    document.getElementById('connect').onclick = async () => {
+        await client.deactivate();
+        messages.replaceChildren();
+
+        const id = vehicleIdInput.value;
+        topic = id ? `/topic/vehicles/${id}/location` : '/topic/fleet/locations';
+        client.activate();
+    };
+
+    document.getElementById('disconnect').onclick = () => client.deactivate();
+</script>
+</body>
+</html>

@@ -11,6 +11,7 @@ import java.time.Duration;
 @ConfigurationProperties(prefix = "fleettrack.cache")
 public record CacheProperties(
         @NotNull @DurationMin(seconds = 1) Duration vehiclesTtl,
-        @NotNull @DurationMin(seconds = 1) Duration driversTtl
+        @NotNull @DurationMin(seconds = 1) Duration driversTtl,
+        @NotNull @DurationMin(seconds = 1) Duration lastLocationsTtl
 ) {
 }

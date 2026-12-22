@@ -1,13 +1,20 @@
 package com.devlab.fleettrack.repository;
 
 import com.devlab.fleettrack.entity.Vehicle;
+import com.devlab.fleettrack.entity.enums.VehicleStatus;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.domain.Specification;
 import org.springframework.data.jpa.repository.EntityGraph;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.JpaSpecificationExecutor;
+import org.springframework.data.jpa.repository.Modifying;
+import org.springframework.data.jpa.repository.Query;
+import org.springframework.data.repository.query.Param;
 
+import java.time.Instant;
+import java.util.Collection;
+import java.util.List;
 import java.util.Optional;
 
 public interface VehicleRepository extends JpaRepository<Vehicle, Long>, JpaSpecificationExecutor<Vehicle> {
@@ -31,4 +38,13 @@ public interface VehicleRepository extends JpaRepository<Vehicle, Long>, JpaSpec
     @Override
     @EntityGraph(attributePaths = "assignedDriver")
     Page<Vehicle> findAll(Specification<Vehicle> spec, Pageable pageable);
+
+    // GPS simulyatoru üçün: maşının özü yox, yalnız id-si lazımdır
+    @Query("select v.id from Vehicle v where v.status = :status")
+    List<Long> findIdsByStatus(@Param("status") VehicleStatus status);
+
+    // Birbaşa UPDATE: version və updatedAt dəyişmir
+    @Modifying
+    @Query("update Vehicle v set v.lastSeenAt = :seenAt where v.id in :ids")
+    int updateLastSeenAt(@Param("ids") Collection<Long> ids, @Param("seenAt") Instant seenAt);
 }

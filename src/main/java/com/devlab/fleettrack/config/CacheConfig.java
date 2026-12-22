@@ -2,6 +2,7 @@ package com.devlab.fleettrack.config;
 
 import com.devlab.fleettrack.config.properties.CacheProperties;
 import com.devlab.fleettrack.dto.response.DriverResponse;
+import com.devlab.fleettrack.dto.response.VehicleLocationResponse;
 import com.devlab.fleettrack.dto.response.VehicleResponse;
 import org.springframework.cache.annotation.CachingConfigurer;
 import org.springframework.cache.annotation.EnableCaching;
@@ -40,6 +41,7 @@ public class CacheConfig implements CachingConfigurer {
         return RedisCacheManager.builder(cacheWriter)
                 .withCacheConfiguration(CacheNames.VEHICLES, cacheConfiguration(VehicleResponse.class, properties.vehiclesTtl()))
                 .withCacheConfiguration(CacheNames.DRIVERS, cacheConfiguration(DriverResponse.class, properties.driversTtl()))
+                .withCacheConfiguration(CacheNames.LAST_LOCATIONS, cacheConfiguration(VehicleLocationResponse.class, properties.lastLocationsTtl()))
                 // Konfiqurasiyası olmayan keş adı TTL-siz yaranmasın, xəta versin
                 .disableCreateOnMissingCache()
                 .build();

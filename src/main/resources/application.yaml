@@ -52,8 +52,12 @@ fleettrack:
   cache:
     vehicles-ttl: 5m
     drivers-ttl: 30m
+    last-locations-ttl: 1d
+  # Saxta GPS koordinatları yaradan simulyator
   simulator:
     enabled: ${SIMULATOR_ENABLED:false}
+    # Koordinatlar neçə vaxtdan bir yaradılır
+    interval: 5s
   # Tətbiq qalxanda bazada ADMIN yoxdursa bu məlumatlarla yaradılır
   admin:
     email: ${ADMIN_EMAIL}

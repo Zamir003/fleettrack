@@ -30,6 +30,9 @@ public class SecurityConfig {
             "/v3/api-docs/**",
             "/swagger-ui/**",
             "/swagger-ui.html",
+            "/ws",
+            // WebSocket-i brauzerdə yoxlamaq üçün sınaq səhifəsi
+            "/ws-test.html",
             // Spring-in daxili xəta səhifəsi; açıq olmasa istənilən xəta 401-ə çevrilərdi
             "/error"
     };
