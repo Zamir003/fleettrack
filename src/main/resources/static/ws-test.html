@@ -13,6 +13,10 @@
 <button id="disconnect">Disconnect</button>
 <p>Status: <b id="status">disconnected</b></p>
 
+<h2>Notifications</h2>
+<ul id="notifications"></ul>
+
+<h2>Locations</h2>
 <ul id="messages"></ul>
 
 <script>
@@ -21,6 +25,7 @@
     const vehicleIdInput = document.getElementById('vehicleId');
     const statusText = document.getElementById('status');
     const messages = document.getElementById('messages');
+    const notifications = document.getElementById('notifications');
 
     let topic;
 
@@ -32,6 +37,7 @@
     client.onConnect = () => {
         statusText.textContent = `connected to ${topic}`;
         client.subscribe(topic, message => showLocations(JSON.parse(message.body)));
+        client.subscribe('/topic/notifications', message => showNotification(JSON.parse(message.body)));
     };
 
     client.onWebSocketClose = () => statusText.textContent = 'disconnected';
@@ -42,12 +48,21 @@
 
     function showLocation({vehicleId, latitude, longitude, recordedAt}) {
         const time = new Date(recordedAt).toLocaleTimeString();
-        const item = document.createElement('li');
-        item.textContent = `${time} | vehicle ${vehicleId} | ${latitude.toFixed(5)}, ${longitude.toFixed(5)}`;
-        messages.prepend(item);
+        addRow(messages, `${time} | vehicle ${vehicleId} | ${latitude.toFixed(5)}, ${longitude.toFixed(5)}`);
+    }
 
-        while (messages.children.length > MAX_ROWS) {
-            messages.lastChild.remove();
+    function showNotification({type, message, createdAt}) {
+        const time = new Date(createdAt).toLocaleTimeString();
+        addRow(notifications, `${time} | ${type} | ${message}`);
+    }
+
+    function addRow(list, text) {
+        const item = document.createElement('li');
+        item.textContent = text;
+        list.prepend(item);
+
+        while (list.children.length > MAX_ROWS) {
+            list.lastChild.remove();
         }
     }
 
