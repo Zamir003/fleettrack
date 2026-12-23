@@ -112,7 +112,7 @@ Errors are returned as `ProblemDetail` (RFC 7807) JSON. See Swagger UI for all p
 
 ## WebSocket
 
-Connect with a STOMP client to `ws://localhost:8080/ws` and subscribe to:
+Connect with a STOMP client to `ws://localhost:8080/ws`. Send the access token in the `Authorization` header of the STOMP `CONNECT` frame, then subscribe to:
 
 | Topic | Message |
 |---|---|
@@ -124,7 +124,10 @@ Connect with a STOMP client to `ws://localhost:8080/ws` and subscribe to:
 // npm install @stomp/stompjs
 import { Client } from '@stomp/stompjs';
 
-const client = new Client({ brokerURL: 'ws://localhost:8080/ws' });
+const client = new Client({
+    brokerURL: 'ws://localhost:8080/ws',
+    connectHeaders: { Authorization: `Bearer ${accessToken}` }
+});
 
 client.onConnect = () => {
     client.subscribe('/topic/notifications', message => console.log(JSON.parse(message.body)));
@@ -132,6 +135,8 @@ client.onConnect = () => {
 
 client.activate();
 ```
+
+The topics are read-only: messages sent by clients are rejected.
 
 Browsers can connect only from the same origin (`localhost:8080`), because no other origins are allowed in `WebSocketConfig`.
 
@@ -152,7 +157,7 @@ Scheduler → Redis Pub/Sub → Listener → PostgreSQL  (GET /notifications)
 
 ## Known limitations
 
-- **WebSocket authentication is not implemented.** Anyone who can reach `/ws` can read the topics and send messages to them. Do not expose the application publicly as it is.
+- The WebSocket token is checked only when connecting. An open connection is not closed when the token expires.
 - There are no refresh tokens. Log in again when the token expires.
 - There are no automated tests.
 - The driver report shows only current vehicle assignments, because assignment history is not stored.

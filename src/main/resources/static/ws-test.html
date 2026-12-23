@@ -8,6 +8,7 @@
 <body>
 <h1>FleetTrack live locations</h1>
 
+<p><label>Access token: <input id="token" type="password" size="60" placeholder="accessToken from POST /api/v1/auth/login"></label></p>
 <label>Vehicle id: <input id="vehicleId" type="number" min="1" placeholder="empty = whole fleet"></label>
 <button id="connect">Connect</button>
 <button id="disconnect">Disconnect</button>
@@ -22,12 +23,14 @@
 <script>
     const MAX_ROWS = 50;
 
+    const tokenInput = document.getElementById('token');
     const vehicleIdInput = document.getElementById('vehicleId');
     const statusText = document.getElementById('status');
     const messages = document.getElementById('messages');
     const notifications = document.getElementById('notifications');
 
     let topic;
+    let error;
 
     const client = new StompJs.Client({
         brokerURL: `ws://${location.host}/ws`,
@@ -40,7 +43,12 @@
         client.subscribe('/topic/notifications', message => showNotification(JSON.parse(message.body)));
     };
 
-    client.onWebSocketClose = () => statusText.textContent = 'disconnected';
+    client.onStompError = frame => {
+        error = frame.headers.message;
+        client.deactivate();
+    };
+
+    client.onWebSocketClose = () => statusText.textContent = error ? `disconnected: ${error}` : 'disconnected';
 
     function showLocations(data) {
         [].concat(data).forEach(showLocation);
@@ -69,6 +77,9 @@
     document.getElementById('connect').onclick = async () => {
         await client.deactivate();
         messages.replaceChildren();
+
+        error = null;
+        client.connectHeaders = {Authorization: `Bearer ${tokenInput.value.trim()}`};
 
         const id = vehicleIdInput.value;
         topic = id ? `/topic/vehicles/${id}/location` : '/topic/fleet/locations';
