@@ -39,6 +39,10 @@ public interface VehicleRepository extends JpaRepository<Vehicle, Long>, JpaSpec
     @EntityGraph(attributePaths = "assignedDriver")
     Page<Vehicle> findAll(Specification<Vehicle> spec, Pageable pageable);
 
+    // PDF hesabat üçün: bütün maşınlar sürücüləri ilə birlikdə bir sorğuda
+    @EntityGraph(attributePaths = "assignedDriver")
+    List<Vehicle> findAllByOrderByLicensePlateAsc();
+
     // GPS simulyatoru üçün: maşının özü yox, yalnız id-si lazımdır
     @Query("select v.id from Vehicle v where v.status = :status")
     List<Long> findIdsByStatus(@Param("status") VehicleStatus status);

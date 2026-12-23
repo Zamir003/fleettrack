@@ -31,4 +31,7 @@ public interface MaintenanceRecordRepository extends JpaRepository<MaintenanceRe
 
     @EntityGraph(attributePaths = "vehicle")
     List<MaintenanceRecord> findByStatusAndServiceDateBetween(MaintenanceStatus status, LocalDate from, LocalDate to);
+
+    // PDF hesabat üçün: maşının bütün xidmətləri, ən yenisi əvvəldə
+    List<MaintenanceRecord> findByVehicleIdOrderByServiceDateDescIdDesc(Long vehicleId);
 }
