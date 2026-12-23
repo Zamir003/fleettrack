@@ -2,9 +2,12 @@ package com.devlab.fleettrack.repository;
 
 import com.devlab.fleettrack.entity.MaintenanceRecord;
 import com.devlab.fleettrack.entity.enums.MaintenanceStatus;
+import org.springframework.data.jpa.repository.EntityGraph;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.JpaSpecificationExecutor;
 
+import java.time.LocalDate;
+import java.util.List;
 import java.util.Optional;
 
 public interface MaintenanceRecordRepository extends JpaRepository<MaintenanceRecord, Long>,
@@ -22,4 +25,10 @@ public interface MaintenanceRecordRepository extends JpaRepository<MaintenanceRe
 
     // Tamamlanan qeyddən başqa davam edən xidmət qalıbmı (qeydin özü sayılmasın)
     boolean existsByVehicleIdAndStatusAndIdNot(Long vehicleId, MaintenanceStatus status, Long id);
+
+    @EntityGraph(attributePaths = "vehicle")
+    List<MaintenanceRecord> findByStatusAndServiceDateBefore(MaintenanceStatus status, LocalDate date);
+
+    @EntityGraph(attributePaths = "vehicle")
+    List<MaintenanceRecord> findByStatusAndServiceDateBetween(MaintenanceStatus status, LocalDate from, LocalDate to);
 }

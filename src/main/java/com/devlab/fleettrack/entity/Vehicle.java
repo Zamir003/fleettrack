@@ -48,6 +48,9 @@ public class Vehicle extends BaseEntity {
     @Column(name = "last_seen_at")
     private Instant lastSeenAt;
 
+    @Column(name = "offline", nullable = false)
+    private boolean offline;
+
     // Optimistic lock: eyni maşını eyni vaxtda iki nəfər dəyişəndə ikincisi 409 alır
     @Version
     @Column(name = "version", nullable = false)
@@ -126,6 +129,14 @@ public class Vehicle extends BaseEntity {
 
     public void setLastSeenAt(Instant lastSeenAt) {
         this.lastSeenAt = lastSeenAt;
+    }
+
+    public boolean isOffline() {
+        return offline;
+    }
+
+    public void setOffline(boolean offline) {
+        this.offline = offline;
     }
 
     public Long getVersion() {

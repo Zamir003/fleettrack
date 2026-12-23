@@ -58,6 +58,25 @@ fleettrack:
     enabled: ${SIMULATOR_ENABLED:false}
     # Koordinatlar neçə vaxtdan bir yaradılır
     interval: 5s
+  # Gecikmiş və yaxınlaşan texniki xidmətlərin gündəlik yoxlanması
+  maintenance-check:
+    cron: ${MAINTENANCE_CHECK_CRON:0 0 8 * * *}
+    zone: Asia/Baku
+    # Xidmətə neçə gün qalmış xəbərdarlıq edilir
+    warning-days: 7
+  # GPS siqnalı kəsilən maşınların aşkarlanması
+  vehicle-offline:
+    # Yoxlama neçə vaxtdan bir işləyir
+    interval: 1m
+    # Bu qədər vaxt siqnal gəlməyən maşın offline sayılır
+    threshold: ${VEHICLE_OFFLINE_THRESHOLD:10m}
+  # Köhnə GPS koordinatlarının gecəlik silinməsi
+  location-cleanup:
+    # Hər gecə 03:00
+    cron: ${LOCATION_CLEANUP_CRON:0 0 3 * * *}
+    zone: Asia/Baku
+    # Koordinatlar neçə gün saxlanılır
+    retention: ${LOCATION_RETENTION:30d}
   # Tətbiq qalxanda bazada ADMIN yoxdursa bu məlumatlarla yaradılır
   admin:
     email: ${ADMIN_EMAIL}
